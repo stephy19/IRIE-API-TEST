@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRIE PANTRY · gestionnaire Pantry</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        /* === VARIABLES & THÈMES === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            transition: background-color 0.3s ease, color 0.2s ease;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        /* Thèmes (identiques à la page principale) */
+        body.theme-light {
+            --bg-page: #f8fafc;
+            --bg-container: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --border-light: #e2e8f0;
+            --border-focus: #3b82f6;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --primary-soft: #dbeafe;
+            --button-text: white;
+            --input-bg: white;
+            --pre-bg: #f1f5f9;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            --response-bg: #f8fafc;
+            --meta-bg: white;
+        }
+
+        body.theme-dark {
+            --bg-page: #0b1120;
+            --bg-container: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border-light: #334155;
+            --border-focus: #818cf8;
+            --primary: #818cf8;
+            --primary-hover: #6366f1;
+            --primary-soft: #312e81;
+            --button-text: #0f172a;
+            --input-bg: #0f172a;
+            --pre-bg: #0f172a;
+            --shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.5);
+            --response-bg: #1e293b;
+            --meta-bg: #0f172a;
+        }
+
+        body.theme-mint {
+            --bg-page: #e0f2e9;
+            --bg-container: #ffffff;
+            --text-primary: #14532d;
+            --text-secondary: #166534;
+            --border-light: #bbf7d0;
+            --border-focus: #22c55e;
+            --primary: #22c55e;
+            --primary-hover: #16a34a;
+            --primary-soft: #dcfce7;
+            --button-text: white;
+            --input-bg: white;
+            --pre-bg: #f0fdf4;
+            --shadow: 0 10px 25px -5px rgba(34, 197, 94, 0.1);
+            --response-bg: #f0fdf4;
+            --meta-bg: white;
+        }
+
+        body.theme-pink {
+            --bg-page: #fdf2f8;
+            --bg-container: #ffffff;
+            --text-primary: #831843;
+            --text-secondary: #9d174d;
+            --border-light: #fbcfe8;
+            --border-focus: #ec4899;
+            --primary: #ec4899;
+            --primary-hover: #db2777;
+            --primary-soft: #fce7f3;
+            --button-text: white;
+            --input-bg: white;
+            --pre-bg: #fdf2f8;
+            --shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.1);
+            --response-bg: #fdf2f8;
+            --meta-bg: white;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            background: var(--bg-container);
+            border-radius: 32px;
+            box-shadow: var(--shadow);
+            padding: 32px;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid var(--border-light);
+        }
+
+        /* === EN-TÊTE === */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header h1 {
+            font-weight: 600;
+            font-size: 2rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header h1 a {
+            font-size: 1rem;
+            background: var(--primary-soft);
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 6px 16px;
+            border-radius: 40px;
+            border: 1px solid var(--border-light);
+            transition: 0.2s;
+            -webkit-text-fill-color: currentColor;
+            background-clip: unset;
+        }
+
+        .header h1 a:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .theme-selector {
+            display: flex;
+            gap: 12px;
+            background: var(--input-bg);
+            padding: 6px 8px;
+            border-radius: 40px;
+            border: 1px solid var(--border-light);
+        }
+
+        .theme-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 40px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .theme-btn.light { background: #ffffff; border-color: #cbd5e1; }
+        .theme-btn.dark { background: #0f172a; border-color: #475569; }
+        .theme-btn.mint { background: #dcfce7; border-color: #86efac; }
+        .theme-btn.pink { background: #fce7f3; border-color: #f9a8d4; }
+
+        .theme-btn.active {
+            transform: scale(1.1);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+
+        /* === FORMULAIRE SPÉCIFIQUE PANTRY === */
+        .pantry-panel {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 20px 16px;
+            align-items: start;
+            margin-bottom: 32px;
+        }
+
+        .pantry-panel label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            align-self: center;
+            font-size: 0.95rem;
+        }
+
+        .pantry-panel input,
+        .pantry-panel select,
+        .pantry-panel textarea {
+            padding: 14px 18px;
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            font-size: 0.95rem;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            transition: 0.2s;
+            width: 100%;
+            outline: none;
+        }
+
+        .pantry-panel input:focus,
+        .pantry-panel select:focus,
+        .pantry-panel textarea:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 4px var(--primary-soft);
+        }
+
+        .pantry-panel textarea {
+            resize: vertical;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+
+        .button-group {
+            grid-column: 2;
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        button {
+            background: var(--primary);
+            color: var(--button-text);
+            border: none;
+            padding: 14px 32px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+            border: 1px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        button#clear {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-light);
+            box-shadow: none;
+        }
+
+        button#clear:hover {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--text-primary);
+        }
+
+        .note {
+            grid-column: 2;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: -6px;
+            font-style: italic;
+        }
+
+        /* === ZONE DE RÉPONSE === */
+        .response-panel {
+            background: var(--response-bg);
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid var(--border-light);
+        }
+
+        .response-panel h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+
+        .response-meta {
+            display: flex;
+            gap: 32px;
+            background: var(--meta-bg);
+            padding: 16px 24px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            font-weight: 500;
+            border: 1px solid var(--border-light);
+            color: var(--text-secondary);
+        }
+
+        #status-text, #time-value {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-left: 6px;
+        }
+
+        .response-headers, .response-body {
+            margin-bottom: 24px;
+        }
+
+        h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            letter-spacing: 0.02em;
+        }
+
+        pre {
+            background: var(--pre-bg);
+            padding: 18px;
+            border-radius: 20px;
+            border: 1px solid var(--border-light);
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            color: var(--text-primary);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--primary-soft);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 700px) {
+            .pantry-panel {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .button-group {
+                grid-column: 1;
+            }
+            .header {
+                flex-direction: column;
+                align-items: start;
+            }
+        }
+    </style>
+</head>
+<body class="theme-light">
+    <div class="container">
+        <div class="header">
+            <h1>
+                🍞 IRIE PANTRY
+                <a href="index.html" title="Retour à IRIE API TEST">← API TEST</a>
+            </h1>
+            <div class="theme-selector">
+                <button class="theme-btn light" data-theme="light" title="Thème clair"></button>
+                <button class="theme-btn dark" data-theme="dark" title="Thème sombre"></button>
+                <button class="theme-btn mint" data-theme="mint" title="Thème menthe"></button>
+                <button class="theme-btn pink" data-theme="pink" title="Thème rose"></button>
+            </div>
+        </div>
+
+        <!-- Formulaire spécifique Pantry -->
+        <div class="pantry-panel">
+            <label for="pantryId">🍱 ID de la pantry</label>
+            <input type="text" id="pantryId" placeholder="ex: a1b2c3d4e5" value="demo-pantry" required>
+
+            <label for="basketName">📦 Nom du basket</label>
+            <input type="text" id="basketName" placeholder="ex: mon-panier" value="test" required>
+
+            <label for="method">Méthode</label>
+            <select id="method">
+                <option value="GET">GET (lire le contenu)</option>
+                <option value="POST">POST (créer ou remplacer)</option>
+                <option value="PUT">PUT (écraser complètement)</option>
+                <option value="DELETE">DELETE (supprimer le basket)</option>
+            </select>
+
+            <label for="body">Corps JSON (pour POST / PUT)</label>
+            <textarea id="body" rows="8" placeholder='{ "clé": "valeur" }' disabled></textarea>
+
+            <div class="button-group">
+                <button id="send">🚀 Envoyer à Pantry</button>
+                <button id="clear">🗑️ Effacer</button>
+            </div>
+            <div class="note">
+                ⚠️ Le corps est requis pour POST et PUT. Le champ "basket" est automatiquement encodé dans l'URL. 
+                Pour créer une pantry, utilisez d'abord l'<a href="https://getpantry.cloud/" target="_blank">interface officielle</a>.
+            </div>
+        </div>
+
+        <!-- Résultats -->
+        <div class="response-panel">
+            <h2>📦 Réponse de Pantry</h2>
+            <div class="response-meta">
+                <span>Statut : <span id="status-text">—</span></span>
+                <span>Temps : <span id="time-value">—</span></span>
+            </div>
+            <div class="response-headers">
+                <h3>📋 En‑têtes reçus</h3>
+                <pre id="resp-headers">(aucun)</pre>
+            </div>
+            <div class="response-body">
+                <h3>📄 Corps de la réponse</h3>
+                <pre id="resp-body">(vide)</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // --- Éléments DOM ---
+            const pantryIdInput = document.getElementById('pantryId');
+            const basketNameInput = document.getElementById('basketName');
+            const methodSelect = document.getElementById('method');
+            const bodyTextarea = document.getElementById('body');
+            const sendBtn = document.getElementById('send');
+            const clearBtn = document.getElementById('clear');
+            const statusSpan = document.getElementById('status-text');
+            const timeSpan = document.getElementById('time-value');
+            const respHeadersPre = document.getElementById('resp-headers');
+            const respBodyPre = document.getElementById('resp-body');
+            const themeBtns = document.querySelectorAll('.theme-btn');
+            const bodyEl = document.body;
+
+            // --- Gestion du thème ---
+            function setTheme(themeName) {
+                bodyEl.className = `theme-${themeName}`;
+                localStorage.setItem('irie-theme', themeName);
+                themeBtns.forEach(btn => {
+                    const btnTheme = btn.getAttribute('data-theme');
+                    if (btnTheme === themeName) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+
+            const savedTheme = localStorage.getItem('irie-theme') || 'light';
+            setTheme(savedTheme);
+
+            themeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const theme = btn.getAttribute('data-theme');
+                    setTheme(theme);
+                });
+            });
+
+            // --- Activer/désactiver le champ body selon la méthode ---
+            function toggleBodyField() {
+                const method = methodSelect.value;
+                if (method === 'POST' || method === 'PUT') {
+                    bodyTextarea.disabled = false;
+                    bodyTextarea.placeholder = '{ "clé": "valeur" } (obligatoire)';
+                } else {
+                    bodyTextarea.disabled = true;
+                    bodyTextarea.placeholder = 'Non requis pour cette méthode';
+                    bodyTextarea.value = ''; // optionnel
+                }
+            }
+            methodSelect.addEventListener('change', toggleBodyField);
+            toggleBodyField(); // initial
+
+            // --- Construction de l'URL Pantry ---
+            function buildPantryUrl() {
+                const pantryId = pantryIdInput.value.trim();
+                const basketName = basketNameInput.value.trim();
+                if (!pantryId || !basketName) return null;
+                return `https://getpantry.cloud/apiv1/pantry/${encodeURIComponent(pantryId)}/basket/${encodeURIComponent(basketName)}`;
+            }
+
+            // --- Utilitaires de parsing/formatage (identiques à la page principale) ---
+            function tryFormatBody(bodyText, contentType = '') {
+                if (!bodyText) return '(vide)';
+                const isJson = contentType.includes('json') || 
+                    (bodyText.trim().startsWith('{') || bodyText.trim().startsWith('['));
+                if (isJson) {
+                    try {
+                        const parsed = JSON.parse(bodyText);
+                        return JSON.stringify(parsed, null, 2);
+                    } catch (e) {
+                        return bodyText;
+                    }
+                }
+                return bodyText;
+            }
+
+            function displayResponse(responseData) {
+                const { status, headers, body, timeMs, error } = responseData;
+
+                if (error) {
+                    statusSpan.textContent = '❌ Erreur';
+                    timeSpan.textContent = '—';
+                    respHeadersPre.textContent = error;
+                    respBodyPre.textContent = '(aucune réponse)';
+                    return;
+                }
+
+                statusSpan.textContent = `${status} ${status === 0 ? '(réseau / CORS)' : ''}`;
+                timeSpan.textContent = `${timeMs} ms`;
+
+                let headersStr = '';
+                if (headers && headers.size > 0) {
+                    headers.forEach((value, key) => {
+                        headersStr += `${key}: ${value}\n`;
+                    });
+                } else {
+                    headersStr = '(aucun en-tête)';
+                }
+                respHeadersPre.textContent = headersStr;
+
+                const contentType = headers?.get('content-type') || '';
+                const formattedBody = tryFormatBody(body, contentType);
+                respBodyPre.textContent = formattedBody;
+            }
+
+            function resetDisplay() {
+                statusSpan.textContent = '—';
+                timeSpan.textContent = '—';
+                respHeadersPre.textContent = '(aucun)';
+                respBodyPre.textContent = '(vide)';
+            }
+
+            // --- Envoi de la requête ---
+            async function onSendClick() {
+                const url = buildPantryUrl();
+                if (!url) {
+                    alert('Veuillez saisir un ID de pantry et un nom de basket.');
+                    return;
+                }
+
+                const method = methodSelect.value;
+                let body = bodyTextarea.value.trim();
+
+                // Pour GET/DELETE, pas de corps
+                if (method === 'GET' || method === 'DELETE') {
+                    body = undefined;
+                } else if (body === '') {
+                    alert('Le corps JSON est requis pour POST et PUT.');
+                    return;
+                }
+
+                // On fixe le Content-Type à application/json (Pantry l'attend)
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+
+                const fetchOptions = {
+                    method,
+                    headers,
+                    body: body,
+                };
+
+                sendBtn.disabled = true;
+                const originalText = sendBtn.textContent;
+                sendBtn.innerHTML = '⏳ Envoi à Pantry... <span class="loading"></span>';
+
+                const startTime = performance.now();
+                let responseData = {};
+
+                try {
+                    const response = await fetch(url, fetchOptions);
+                    const endTime = performance.now();
+                    const timeMs = Math.round(endTime - startTime);
+                    let responseBody = await response.text();
+
+                    responseData = {
+                        status: response.status,
+                        headers: response.headers,
+                        body: responseBody,
+                        timeMs,
+                    };
+                } catch (error) {
+                    const endTime = performance.now();
+                    responseData = {
+                        status: 0,
+                        headers: new Headers(),
+                        body: '',
+                        timeMs: Math.round(endTime - startTime),
+                        error: `Échec de la requête : ${error.message}\nVérifiez l'ID de pantry, le nom du basket, ou les CORS.`,
+                    };
+                }
+
+                displayResponse(responseData);
+                sendBtn.disabled = false;
+                sendBtn.textContent = originalText;
+            }
+
+            function onClearClick() {
+                pantryIdInput.value = '';
+                basketNameInput.value = '';
+                methodSelect.value = 'GET';
+                bodyTextarea.value = '';
+                toggleBodyField();
+                resetDisplay();
+            }
+
+            sendBtn.addEventListener('click', onSendClick);
+            clearBtn.addEventListener('click', onClearClick);
+        })();
+    </script>
+</body>
+</html>
